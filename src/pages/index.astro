@@ -1,0 +1,23 @@
+---
+import '../styles/global.css';
+import Stage from '../components/Stage.astro';
+import Nav from '../components/Nav.astro';
+import { site } from '../data/site';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={site.about} />
+    <title>{site.name}</title>
+  </head>
+  <body>
+    <Nav />
+    <main><Stage /></main>
+  </body>
+</html>
+
+<style>
+  body > :global(nav) { position: absolute; inset: 0 0 auto; z-index: 1; }
+</style>

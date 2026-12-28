@@ -1,0 +1,55 @@
+---
+import Home from './Home.astro';
+---
+<div class="wrap">
+  <div class="stage">
+    <Home layer="face" />
+    <Home layer="under" />
+  </div>
+  <button type="button" class="toggle" aria-pressed="false">Show all notes</button>
+</div>
+
+<script>
+  import { mountLens } from '../lib/lens';
+
+  const wrap = document.querySelector<HTMLElement>('.wrap');
+  const stage = wrap?.querySelector<HTMLElement>('.stage');
+  const toggle = wrap?.querySelector<HTMLButtonElement>('.toggle');
+
+  if (wrap && stage && toggle) {
+    mountLens(stage);
+    const face = stage.querySelector('.face');
+    const under = stage.querySelector('.under');
+    toggle.addEventListener('click', () => {
+      const open = wrap.classList.toggle('open');
+      toggle.setAttribute('aria-pressed', String(open));
+      toggle.textContent = open ? 'Hide notes' : 'Show all notes';
+      face?.setAttribute('aria-hidden', String(open));
+      under?.setAttribute('aria-hidden', String(!open));
+    });
+  }
+</script>
+
+<style>
+  .stage { display: grid; min-height: 100svh; touch-action: pan-y; overflow: hidden; }
+  .stage > :global(.layer) { grid-area: 1 / 1; min-width: 0; }
+  .stage > :global(.under) {
+    background: var(--lens);
+    clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
+    pointer-events: none;
+  }
+  .open .stage > :global(.under) { clip-path: none; }
+  .toggle {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    background: var(--page);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.5rem 0.875rem;
+    color: var(--text-soft);
+    font: 400 0.875rem var(--sans);
+    cursor: pointer;
+  }
+</style>

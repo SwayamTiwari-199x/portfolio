@@ -1,0 +1,26 @@
+---
+import Page from '../../layouts/Page.astro';
+import { projects, type Project } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects
+    .filter((p) => p.details.length > 0)
+    .map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<Page title={project.title}>
+  <h1>{project.title}</h1>
+  <p>{project.summary}</p>
+  <p class="status">{project.status}</p>
+  {project.details.map((text) => <p>{text}</p>)}
+  {project.repo && <p><a href={project.repo}>Code on GitHub</a></p>}
+</Page>
+
+<style>
+  h1 { font-size: 2.5rem; font-weight: 400; }
+  p { color: var(--text-soft); line-height: 1.7; margin-bottom: 1rem; max-width: 42rem; }
+  .status { font: 500 0.875rem/1.8 var(--mono); color: var(--flag); }
+</style>

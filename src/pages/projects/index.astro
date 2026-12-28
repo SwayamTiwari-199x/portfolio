@@ -1,0 +1,29 @@
+---
+import Page from '../../layouts/Page.astro';
+import { projects } from '../../data/site';
+---
+<Page title="Projects">
+  <h1>Projects</h1>
+  <ul>
+    {projects.map((p) => (
+      <li>
+        <h2>{p.title}</h2>
+        <p>{p.summary}</p>
+        <p class="status">{p.status}</p>
+        <p class="links">
+          {p.repo && <a href={p.repo}>Code on GitHub</a>}
+          {p.details.length > 0 && <a href={`/projects/${p.slug}/`}>Read more</a>}
+        </p>
+      </li>
+    ))}
+  </ul>
+</Page>
+
+<style>
+  h1 { font-size: 2.5rem; font-weight: 400; margin-bottom: 2rem; }
+  li { border-top: 1px solid var(--rule); padding-block: 1.5rem; }
+  h2 { font-size: 1.5rem; font-weight: 400; }
+  p { color: var(--text-soft); line-height: 1.6; }
+  .status { font: 500 0.875rem/1.8 var(--mono); color: var(--flag); }
+  .links { display: flex; gap: 1.25rem; }
+</style>

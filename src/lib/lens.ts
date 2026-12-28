@@ -1,0 +1,41 @@
+// Drives the reveal lens. Writes --x, --y, --r on the stage; CSS does the clipping.
+// The lens position is tracked in screen coordinates, so it stays in view while scrolling.
+export function mountLens(stage: HTMLElement): void {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const IDLE_MS = 3000;
+
+  let x = window.innerWidth * 0.68;
+  let y = window.innerHeight * 0.3;
+  let targetX = x;
+  let targetY = y;
+  let lastInput = -Infinity;
+
+  const tick = (now: number) => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (now - lastInput > IDLE_MS && !still.matches) {
+      const t = now / 1000;
+      targetX = w * (0.5 + 0.32 * Math.sin(t * 0.5));
+      targetY = h * (0.45 + 0.28 * Math.sin(t * 0.33 + 4));
+    }
+    const ease = still.matches ? 1 : 0.14;
+    x += (targetX - x) * ease;
+    y += (targetY - y) * ease;
+
+    const box = stage.getBoundingClientRect();
+    stage.style.setProperty('--x', `${x - box.left}px`);
+    stage.style.setProperty('--y', `${y - box.top}px`);
+    stage.style.setProperty('--r', `${Math.min(Math.max(w * 0.11, 80), 160)}px`);
+    requestAnimationFrame(tick);
+  };
+
+  const follow = (event: PointerEvent) => {
+    targetX = event.clientX;
+    targetY = event.clientY;
+    lastInput = performance.now();
+  };
+
+  window.addEventListener('pointermove', follow);
+  window.addEventListener('pointerdown', follow);
+  requestAnimationFrame(tick);
+}

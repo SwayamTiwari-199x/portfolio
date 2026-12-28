@@ -1,0 +1,23 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  color-scheme: dark;
+  --page: #181818;
+  --card: #1d1d1d;
+  --rule: #353535;
+  --text: #ffffff;
+  --text-soft: #d8d7d7;
+  --lens: #1a0b3b;
+  --note: #ffdd7b;
+  --flag: #f0744f;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--page); color: var(--text); font-family: var(--sans); }
+body, h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--note); outline-offset: 3px; }

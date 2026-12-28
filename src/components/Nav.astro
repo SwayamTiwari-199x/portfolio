@@ -1,0 +1,15 @@
+---
+import { site } from '../data/site';
+---
+<nav aria-label="Main">
+  <a href="/">{site.name}</a>
+  <a href="/projects/">Projects</a>
+  <a href="/#contact">Contact</a>
+</nav>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 1.25rem max(1.25rem, calc((100% - 56rem) / 2)); font-size: 0.9375rem; }
+  a { text-decoration: none; color: var(--text-soft); }
+  a:first-child { margin-right: auto; color: var(--text); }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>

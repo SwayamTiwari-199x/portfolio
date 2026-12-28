@@ -1,0 +1,127 @@
+---
+import { site, projects } from '../data/site';
+
+interface Props { layer: 'face' | 'under' }
+const { layer } = Astro.props;
+const face = layer === 'face';
+
+// Seamless rule: every line has a twin in the other layer, stacked in one grid cell
+// ("pair") and aligned on the text baseline. Both layers render both, and hide one.
+const onFace = ['swap', 'on-face', { off: !face }];
+const onUnder = ['swap', 'on-under', { off: face }];
+
+// Both headlines break after the second word.
+const lines = (text: string) => {
+  const words = text.split(' ');
+  return [words.slice(0, 2).join(' '), words.slice(2).join(' ')];
+};
+const faceLines = lines(site.headline);
+const underLines = lines(site.hiddenHeadline);
+const Headline = face ? 'h1' : 'p';
+
+const repoPath = (url: string) => url.replace('https://github.com/', '');
+const handle = (url: string) => url.split('/').filter(Boolean).pop();
+const contacts = [
+  { label: 'GitHub', href: site.links.github, detail: handle(site.links.github) },
+  { label: 'LinkedIn', href: site.links.linkedin, detail: handle(site.links.linkedin) },
+  { label: 'Email', href: `mailto:${site.links.email}`, detail: site.links.email },
+];
+---
+<div class:list={['layer', layer]} aria-hidden={face ? undefined : 'true'}>
+  <header class="hero">
+    <Headline class="headline">
+      {faceLines.map((text, i) => (
+        <span class="pair">
+          <span class:list={onFace}>{text}</span>
+          <span class:list={onUnder}>{underLines[i]}</span>
+        </span>
+      ))}
+    </Headline>
+  </header>
+
+  <section>
+    <h2>Projects</h2>
+    <ul>
+      {projects.map((p) => (
+        <li class="row">
+          <div class="pair title">
+            <h3 class:list={onFace}>{p.title}</h3>
+            <p class:list={onUnder}>{p.status}</p>
+          </div>
+          <div class="pair body">
+            <p class:list={onFace}>{p.summary}</p>
+            <p class:list={onUnder}>{p.note}</p>
+          </div>
+          {p.repo && (
+            <div class="pair small">
+              <a href={p.repo} class:list={[...onFace, 'cover']} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
+              <p class:list={onUnder}>{repoPath(p.repo)}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id={face ? 'about' : undefined}>
+    <h2>About</h2>
+    <div class="row">
+      <div class="pair big">
+        <p class:list={onFace}>{site.about}</p>
+        <p class:list={onUnder}>{site.aboutNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id={face ? 'contact' : undefined}>
+    <h2>Contact</h2>
+    <ul>
+      {contacts.map((c) => (
+        <li class="row">
+          <div class="pair big">
+            <a href={c.href} class:list={[...onFace, 'cover']}>{c.label}</a>
+            <p class:list={onUnder}>{c.detail}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .layer { padding: 0 max(1.25rem, calc((100% - 56rem) / 2)) 6rem; }
+
+  .pair { display: grid; align-items: baseline; }
+  .swap { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
+  .off { visibility: hidden; }
+  .on-under { font-family: var(--mono); font-weight: 500; color: var(--note); }
+
+  .hero { min-height: 72svh; display: grid; align-content: center; }
+  .headline { font-size: clamp(2rem, 10vw, 5.5rem); line-height: 1.2; font-weight: 400; }
+  .headline .swap { white-space: nowrap; }
+  .headline .on-under { font-weight: 600; }
+
+  section { padding-bottom: 6rem; scroll-margin-top: 4rem; }
+  h2 { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--text-soft); padding-bottom: 1rem; }
+  .under h2 { font-family: var(--mono); color: var(--note); }
+  .row { position: relative; border-top: 1px solid var(--rule); padding-block: 1.75rem; }
+  h3 { margin: 0; font-weight: 400; }
+  a { text-decoration: none; }
+  .cover::after { content: ''; position: absolute; inset: 0; }
+
+  .title { --size: clamp(1.5rem, 3.5vw, 2.25rem); font-size: var(--size); line-height: calc(var(--size) * 1.35); }
+  .title .on-under { font-size: 0.8em; line-height: calc(var(--size) * 1.35); color: var(--flag); }
+
+  .body { font-size: 1.0625rem; line-height: 1.75rem; }
+  .body .on-face { color: var(--text-soft); }
+  .body .on-under { font-size: 0.9375rem; }
+
+  .small { font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
+  .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
+  .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
+
+  .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
+  .big .on-face { justify-self: start; }
+  .big .on-under { font-size: 0.75em; line-height: calc(var(--size) * 1.5); }
+  .under { position: relative; }
+</style>
