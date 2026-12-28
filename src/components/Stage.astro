@@ -20,11 +20,12 @@ import Home from './Home.astro';
   const toggle = wrap?.querySelector<HTMLButtonElement>('.toggle');
 
   if (wrap && stage && toggle) {
-    mountLens(stage);
+    const setOpen = mountLens(stage);
     const face = stage.querySelector('.face');
     const under = stage.querySelector('.under');
     toggle.addEventListener('click', () => {
       const open = wrap.classList.toggle('open');
+      setOpen(open);
       toggle.setAttribute('aria-pressed', String(open));
       const label = toggle.querySelector('.label');
       if (label) label.textContent = open ? 'Hide notes' : 'Show notes';
@@ -47,7 +48,6 @@ import Home from './Home.astro';
     clip-path: circle(var(--r, 0px) at var(--x, 0px) var(--y, 0px));
     pointer-events: none;
   }
-  .open .stage > :global(.under) { clip-path: none; }
   .toggle {
     position: fixed;
     right: 1rem;
