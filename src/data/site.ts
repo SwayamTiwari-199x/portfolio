@@ -1,5 +1,3 @@
-
-
 export type Project = {
   slug: string;
   title: string;
