@@ -6,7 +6,10 @@ import Home from './Home.astro';
     <Home layer="face" />
     <Home layer="under" />
   </div>
-  <button type="button" class="toggle" aria-pressed="false">Show all notes</button>
+  <p class="hint">Move to reveal. Press N for notes.</p>
+  <button type="button" class="toggle" aria-pressed="false" aria-keyshortcuts="n">
+    <span class="label">Show notes</span> <kbd aria-hidden="true">N</kbd>
+  </button>
 </div>
 
 <script>
@@ -23,9 +26,15 @@ import Home from './Home.astro';
     toggle.addEventListener('click', () => {
       const open = wrap.classList.toggle('open');
       toggle.setAttribute('aria-pressed', String(open));
-      toggle.textContent = open ? 'Hide notes' : 'Show all notes';
+      const label = toggle.querySelector('.label');
+      if (label) label.textContent = open ? 'Hide notes' : 'Show notes';
       face?.setAttribute('aria-hidden', String(open));
       under?.setAttribute('aria-hidden', String(!open));
+    });
+    window.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() !== 'n' || event.repeat) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      toggle.click();
     });
   }
 </script>
@@ -52,4 +61,8 @@ import Home from './Home.astro';
     font: 400 0.875rem var(--sans);
     cursor: pointer;
   }
+  kbd { margin-left: 0.75rem; font: 400 0.75rem var(--mono); }
+  .hint { display: none; position: fixed; left: 1rem; bottom: 1rem; font: 400 0.75rem var(--mono); color: var(--text-soft); }
+  @media (hover: hover) and (min-width: 90rem) { .hint { display: block; } }
+  @media (hover: none) { kbd { display: none; } }
 </style>

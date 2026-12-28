@@ -45,8 +45,14 @@ const contacts = [
       {projects.map((p) => (
         <li class="row">
           <div class="pair title">
-            <h3 class:list={onFace}>{p.title}</h3>
-            <p class:list={onUnder}>{p.status}</p>
+            <div class:list={[...onFace, 'line']}>
+              <h3>{p.title}</h3>
+              <span class="state">{p.status}</span>
+            </div>
+            <div class:list={[...onUnder, 'line']}>
+              <p>{p.title}</p>
+              <span class="state">{p.status}</span>
+            </div>
           </div>
           <div class="pair body">
             <p class:list={onFace}>{p.summary}</p>
@@ -91,12 +97,15 @@ const contacts = [
 <style>
   .layer { padding: 0 max(1.25rem, calc((100% - 56rem) / 2)) 6rem; }
 
+  /* Keeps the under layer painted above the positioned rows of the face layer. */
+  .under { position: relative; }
+
   .pair { display: grid; align-items: baseline; }
   .swap { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
   .off { visibility: hidden; }
   .on-under { font-family: var(--mono); font-weight: 500; color: var(--note); }
 
-  .hero { min-height: 72svh; display: grid; align-content: center; }
+  .hero { padding: clamp(7rem, 20svh, 12rem) 0 clamp(4rem, 12svh, 7rem); }
   .headline { font-size: clamp(2rem, 10vw, 5.5rem); line-height: 1.2; font-weight: 400; }
   .headline .swap { white-space: nowrap; }
   .headline .on-under { font-weight: 600; }
@@ -110,7 +119,12 @@ const contacts = [
   .cover::after { content: ''; position: absolute; inset: 0; }
 
   .title { --size: clamp(1.5rem, 3.5vw, 2.25rem); font-size: var(--size); line-height: calc(var(--size) * 1.35); }
-  .title .on-under { font-size: 0.8em; line-height: calc(var(--size) * 1.35); color: var(--flag); }
+  .title .on-under { font-size: 0.8em; line-height: calc(var(--size) * 1.35); }
+  .line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .state { flex: none; font-size: 0.875rem; line-height: 1.5rem; color: var(--text-soft); }
+  .state::first-letter { text-transform: uppercase; }
+  .on-under .state { font-size: 0.8125rem; color: var(--flag); }
+  @media (max-width: 40rem) { .line { flex-direction: column; align-items: flex-start; gap: 0; } }
 
   .body { font-size: 1.0625rem; line-height: 1.75rem; }
   .body .on-face { color: var(--text-soft); }
@@ -123,5 +137,4 @@ const contacts = [
   .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
   .big .on-face { justify-self: start; }
   .big .on-under { font-size: 0.75em; line-height: calc(var(--size) * 1.5); }
-  .under { position: relative; }
 </style>
