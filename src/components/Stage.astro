@@ -37,24 +37,6 @@ import Home from './Home.astro';
       if (event.key.toLowerCase() === 'n') toggle.click();
       else if (event.key === 'Escape' && wrap.classList.contains('open')) toggle.click();
     });
-    stage.querySelectorAll<HTMLElement>('[data-project]').forEach((row) => {
-      if (!row.closest('.face')) return;
-      row.addEventListener('click', (event) => {
-        if (event.target instanceof Element && event.target.closest('a, .panel')) return;
-        const slug = row.dataset.project;
-        if (!slug) return;
-        const expanded = !row.classList.contains('expanded');
-        stage.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
-          const match = el.dataset.project === slug;
-          const on = match ? expanded : false;
-          el.classList.toggle('expanded', on);
-          const label = el.querySelector<HTMLElement>('.more-button');
-          if (label) label.textContent = on ? 'Details −' : 'Details +';
-          const button = el.querySelector<HTMLButtonElement>('button');
-          if (button) button.setAttribute('aria-expanded', String(on));
-        });
-      });
-    });
     stage.querySelectorAll<HTMLElement>('.copy').forEach((button) => {
       button.addEventListener('click', () => {
         const email = button.dataset.email;

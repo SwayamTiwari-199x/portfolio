@@ -1,12 +1,9 @@
 ﻿---
-import { site, projects, type Project } from '../data/site';
+import { site, projects } from '../data/site';
 
 interface Props { layer: 'face' | 'under' }
 const { layer } = Astro.props;
 const face = layer === 'face';
-
-const expandable = (p: Project) =>
-  Boolean(p.problem || p.stack?.length || p.challenges?.length || p.lessons?.length || p.links?.length);
 
 // Seamless rule: every line has a twin in the other layer, stacked in one grid cell
 // ("pair") and aligned on the text baseline. Both layers render both, and hide one.
@@ -46,7 +43,7 @@ const contacts = [
     <h2>Projects</h2>
     <ul>
       {projects.map((p) => (
-        <li class:list={['row', { expandable: expandable(p) }]} data-project={p.slug}>
+        <li class="row">
           <div class="pair title">
             <div class:list={[...onFace, 'line']}>
               <h3>{p.title}</h3>
@@ -61,91 +58,12 @@ const contacts = [
             <p class:list={onFace}>{p.summary}</p>
             <p class:list={onUnder}>{p.note}</p>
           </div>
-          <div class="actions">
-            {p.repo ? (
-              <div class="pair small">
-                <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
-                <p class:list={onUnder}>{repoPath(p.repo)}</p>
-              </div>
-            ) : (
-              <span></span>
-            )}
-            {expandable(p) && (
-              face ? (
-                <button type="button" class="more-button" aria-expanded="false">Details +</button>
-              ) : (
-                <span class="more-button" aria-hidden="true">Details +</span>
-              )
-            )}
-          </div>
-          <div class="panel">
-            <div class="inner">
-              {(p.problem || p.challenges?.length) && (
-                <div class="pair">
-                  <div class:list={onFace}>
-                    {p.problem && (
-                      <div class="field">
-                        <p class="label">Problem</p>
-                        <p class="value">{p.problem}</p>
-                      </div>
-                    )}
-                  </div>
-                  <div class:list={onUnder}>
-                    {p.challenges?.length && (
-                      <div class="field">
-                        <p class="label">Challenges</p>
-                        <ul class="value">
-                          {p.challenges.map((c) => <li>{c}</li>)}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {(p.stack?.length || p.lessons?.length) && (
-                <div class="pair">
-                  <div class:list={onFace}>
-                    {p.stack?.length && (
-                      <div class="field">
-                        <p class="label">Stack</p>
-                        <p class="value">{p.stack.join(', ')}</p>
-                      </div>
-                    )}
-                  </div>
-                  <div class:list={onUnder}>
-                    {p.lessons?.length && (
-                      <div class="field">
-                        <p class="label">Lessons</p>
-                        <ul class="value">
-                          {p.lessons.map((l) => <li>{l}</li>)}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {p.links?.length && (
-                <div class="pair">
-                  <div class:list={onFace}>
-                    <div class="field">
-                      <p class="label">Links</p>
-                      <ul class="value">
-                        {p.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
-                      </ul>
-                    </div>
-                  </div>
-                  <div class:list={onUnder}>
-                    <div class="field">
-                      <p class="label">Links</p>
-                      <ul class="value">
-                        {p.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              )}
+          {p.repo && (
+            <div class="pair small">
+              <a href={p.repo} class:list={[...onFace, 'cover']} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
+              <p class:list={onUnder}>{repoPath(p.repo)}</p>
             </div>
-          </div>
+          )}
         </li>
       ))}
     </ul>
@@ -202,7 +120,6 @@ const contacts = [
   h2 { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--text-soft); padding-bottom: 1rem; }
   .under h2 { font-family: var(--mono); color: var(--note); }
   .row { position: relative; border-top: 1px solid var(--rule); padding-block: 1.75rem; }
-  .expandable { cursor: pointer; }
   h3 { margin: 0; font-weight: 400; }
   a { text-decoration: none; }
   .cover::after { content: ''; position: absolute; inset: 0; }
@@ -218,29 +135,10 @@ const contacts = [
   .body .on-face { color: var(--text-soft); }
   .body .on-under { font-size: 0.9375rem; }
 
-  .actions { display: flex; justify-content: space-between; align-items: center; height: 2rem; margin-top: .5rem; }
-  .actions > * { line-height: 2rem; margin: 0; padding-top: 0; padding-bottom: 0; }
-  .small { font-size: 0.875rem; line-height: 2rem; }
+  .small { font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
   .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
-  .small .on-under { font-size: 0.8125rem; color: var(--text-soft); line-height: 2rem; margin: 0; padding-top: 0; padding-bottom: 0; }
+  .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
 
-  .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .35s; margin: 0; padding: 0; }
-  .expanded .panel { grid-template-rows: 1fr; visibility: visible; }
-  .inner { overflow: hidden; min-height: 0; margin: 0; padding: 0; }
-  .inner .pair:first-child { padding-top: 1.25rem; }
-  .inner .pair + .pair { padding-top: .75rem; }
-  .field { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; font-size: .9375rem; line-height: 1.6rem; }
-  .field .label { color: var(--text-soft); margin: 0; }
-  .field .value { margin: 0; }
-  .field ul { list-style: none; margin: 0; padding: 0; }
-  .field li { margin: 0; padding: 0; }
-  .field a { text-decoration: underline; text-underline-offset: 4px; }
-  @media (max-width: 40rem) { .field { grid-template-columns: 1fr; gap: 0.25rem; } }
-  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
-
-  .more-button { padding: 0 0 0 1rem; border: 0; background: none; font: 400 0.875rem var(--sans); color: var(--text-soft); text-decoration: none; cursor: pointer; line-height: 2rem; margin: 0; }
-  .more-button:hover { color: var(--text); }
-  .under .more-button { font-family: var(--mono); color: var(--note); }
   .copy { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; justify-content: center; align-items: center; width: 6rem; height: 2.25rem; padding: 0; line-height: 1; font: 400 0.875rem var(--sans); color: var(--text-soft); background: none; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
   .copy:hover { color: var(--text); }
   .under .copy { color: var(--note); font-family: var(--mono); }
