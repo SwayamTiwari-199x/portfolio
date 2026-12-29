@@ -19,6 +19,7 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
   let hoverScale = 1;
   let holdUntil = 0;
   let overLink = false;
+  let pressed = false;
 
   const setOpen = (o: boolean) => {
     open = o;
@@ -27,7 +28,10 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
   const tick = (now: number) => {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (now - lastInput > IDLE_MS && !still.matches && window.scrollY < window.innerHeight * 0.4) {
+    const selection = document.getSelection();
+    if (pressed && selection && !selection.isCollapsed) {
+      targetScale = 0;
+    } else if (now - lastInput > IDLE_MS && !still.matches && window.scrollY < window.innerHeight * 0.4) {
       const t = now / 1000;
       targetX = w * (0.5 + 0.32 * Math.sin(t * 0.5));
       targetY = h * (0.45 + 0.28 * Math.sin(t * 0.33 + 4));
@@ -76,8 +80,19 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
     follow(event);
   };
 
+  const down = (event: PointerEvent) => {
+    pressed = event.pointerType === 'mouse';
+    follow(event);
+  };
+  const up = () => {
+    pressed = false;
+    targetScale = hoverScale;
+  };
+
   window.addEventListener('pointermove', move);
-  window.addEventListener('pointerdown', follow);
+  window.addEventListener('pointerdown', down);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
   requestAnimationFrame(tick);
   return setOpen;
 }

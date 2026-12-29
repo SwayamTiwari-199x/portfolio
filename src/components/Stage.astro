@@ -14,7 +14,11 @@ import Home from './Home.astro';
 
 <script>
   import { mountLens } from '../lib/lens';
+  import { site } from '../data/site';
 
+  const title = document.title;
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  const iconHref = icon?.getAttribute('href') ?? '/favicon.svg';
   const wrap = document.querySelector<HTMLElement>('.wrap');
   const stage = wrap?.querySelector<HTMLElement>('.stage');
   const toggle = wrap?.querySelector<HTMLButtonElement>('.toggle');
@@ -25,12 +29,16 @@ import Home from './Home.astro';
     const under = stage.querySelector('.under');
     toggle.addEventListener('click', () => {
       const open = wrap.classList.toggle('open');
+      document.documentElement.classList.toggle('notes', open);
+      document.getSelection()?.removeAllRanges();
       setOpen(open);
       toggle.setAttribute('aria-pressed', String(open));
       const label = toggle.querySelector('.label');
       if (label) label.textContent = open ? 'Exit notes' : 'Notes mode';
       face?.setAttribute('aria-hidden', String(open));
       under?.setAttribute('aria-hidden', String(!open));
+      document.title = open ? site.hiddenHeadline : title;
+      icon?.setAttribute('href', open ? '/favicon-notes.svg' : iconHref);
     });
     window.addEventListener('keydown', (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -39,18 +47,24 @@ import Home from './Home.astro';
     });
     const faceRows = face ? Array.from(face.querySelectorAll<HTMLElement>('section:first-of-type li')) : [];
     const underRows = under ? Array.from(under.querySelectorAll<HTMLElement>('section:first-of-type li')) : [];
-    faceRows.forEach((row, i) => {
-      row.addEventListener('pointerenter', (event) => {
-        if (event.pointerType !== 'mouse') return;
-        faceRows.forEach((r, j) => r.classList.toggle('dim', j !== i));
-        underRows.forEach((r, j) => r.classList.toggle('dim', j !== i));
+    let px = -1;
+    let py = -1;
+    const highlight = () => {
+      let hovered = -1;
+      faceRows.forEach((row, i) => {
+        const box = row.getBoundingClientRect();
+        if (px >= box.left && px <= box.right && py >= box.top && py <= box.bottom) hovered = i;
       });
-      row.addEventListener('pointerleave', (event) => {
-        if (event.pointerType !== 'mouse') return;
-        faceRows.forEach((r) => r.classList.remove('dim'));
-        underRows.forEach((r) => r.classList.remove('dim'));
-      });
+      faceRows.forEach((r, j) => r.classList.toggle('dim', hovered >= 0 && j !== hovered));
+      underRows.forEach((r, j) => r.classList.toggle('dim', hovered >= 0 && j !== hovered));
+    };
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      px = event.clientX;
+      py = event.clientY;
+      highlight();
     });
+    window.addEventListener('scroll', highlight, { passive: true });
     stage.querySelectorAll<HTMLElement>('.copy').forEach((button) => {
       button.addEventListener('click', () => {
         const email = button.dataset.email;

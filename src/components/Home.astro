@@ -59,7 +59,7 @@ const contacts = [
             <p class:list={onUnder}>{p.note}</p>
           </div>
           {p.repo && (
-            <div class="pair small">
+            <div class="pair small linked">
               <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
               <p class:list={onUnder}>{repoPath(p.repo)}</p>
             </div>
@@ -84,7 +84,7 @@ const contacts = [
     <ul>
       {contacts.map((c) => (
         <li class="row">
-          <div class="pair big">
+          <div class="pair big linked">
             <a href={c.href} class:list={onFace}>{c.label}</a>
             <p class:list={onUnder}>{c.detail}</p>
           </div>
