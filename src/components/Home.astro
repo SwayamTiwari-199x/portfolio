@@ -60,7 +60,7 @@ const contacts = [
           </div>
           {p.repo && (
             <div class="pair small">
-              <a href={p.repo} class:list={[...onFace, 'cover']} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
+              <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
               <p class:list={onUnder}>{repoPath(p.repo)}</p>
             </div>
           )}

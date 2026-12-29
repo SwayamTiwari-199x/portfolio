@@ -14,6 +14,8 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
   let last = performance.now();
   let grow = 0;
   let open = false;
+  let targetScale = 1;
+  let scale = 1;
 
   const setOpen = (o: boolean) => {
     open = o;
@@ -22,14 +24,16 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
   const tick = (now: number) => {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (now - lastInput > IDLE_MS && !still.matches) {
+    if (now - lastInput > IDLE_MS && !still.matches && window.scrollY < window.innerHeight * 0.4) {
       const t = now / 1000;
       targetX = w * (0.5 + 0.32 * Math.sin(t * 0.5));
       targetY = h * (0.45 + 0.28 * Math.sin(t * 0.33 + 4));
+      targetScale = 1;
     }
     const ease = still.matches ? 1 : 0.14;
     x += (targetX - x) * ease;
     y += (targetY - y) * ease;
+    scale += (targetScale - scale) * 0.18;
     const step = Math.min(now - last, 50) / 900;
     last = now;
     progress = open ? Math.min(progress + step, 1) : Math.max(progress - step, 0);
@@ -39,7 +43,7 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
     const box = stage.getBoundingClientRect();
     stage.style.setProperty('--x', `${x - box.left}px`);
     stage.style.setProperty('--y', `${y - box.top}px`);
-    const small = hoverNone.matches ? 0 : Math.min(Math.max(w * 0.11, 80), 160);
+    const small = hoverNone.matches ? 0 : Math.min(Math.max(w * 0.11, 80), 160) * scale;
     const full = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) * 1.05;
     stage.style.setProperty('--r', `${small + (full - small) * grow}px`);
     requestAnimationFrame(tick);
@@ -51,7 +55,13 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
     lastInput = performance.now();
   };
 
-  window.addEventListener('pointermove', follow);
+  const move = (event: PointerEvent) => {
+    const target = event.target instanceof Element ? event.target : null;
+    targetScale = target?.closest('a,button') ? 0.35 : target?.closest('h3') ? 1.3 : 1;
+    follow(event);
+  };
+
+  window.addEventListener('pointermove', move);
   window.addEventListener('pointerdown', follow);
   requestAnimationFrame(tick);
   return setOpen;
