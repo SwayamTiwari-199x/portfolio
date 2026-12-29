@@ -44,14 +44,14 @@ import Home from './Home.astro';
         const slug = row.dataset.project;
         if (!slug) return;
         const expanded = !row.classList.contains('expanded');
-        stage.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
-          if (el.dataset.project === slug) el.classList.toggle('expanded', expanded);
-        });
         const button = row.querySelector<HTMLButtonElement>('button');
-        if (button) {
-          button.setAttribute('aria-expanded', String(expanded));
-          button.textContent = expanded ? 'Less' : 'More';
-        }
+        if (button) button.setAttribute('aria-expanded', String(expanded));
+        stage.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
+          if (el.dataset.project !== slug) return;
+          el.classList.toggle('expanded', expanded);
+          const label = el.querySelector<HTMLElement>('.more-button');
+          if (label) label.textContent = expanded ? 'Less' : 'More';
+        });
       });
     });
   }

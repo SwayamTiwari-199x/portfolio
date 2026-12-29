@@ -61,7 +61,54 @@ const contacts = [
             <p class:list={onFace}>{p.summary}</p>
             <p class:list={onUnder}>{p.note}</p>
           </div>
-          <div class="panel"><div class="inner"></div></div>
+          <div class="panel">
+            <div class="inner">
+              <div class="pair details">
+                <div class:list={onFace}>
+                  {p.problem && (
+                    <>
+                      <p class="label">Problem</p>
+                      <p>{p.problem}</p>
+                    </>
+                  )}
+                  {p.stack?.length && (
+                    <>
+                      <p class="label">Stack</p>
+                      <p>{p.stack.join(', ')}</p>
+                    </>
+                  )}
+                  {p.links?.length && (
+                    <>
+                      <p class="label">Links</p>
+                      <ul>
+                        {p.links.map((l) => (
+                          <li><a href={l.url}>{l.label}</a></li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+                <div class:list={onUnder}>
+                  {p.challenges?.length && (
+                    <>
+                      <p class="label">Challenges</p>
+                      <ul>
+                        {p.challenges.map((c) => <li>{c}</li>)}
+                      </ul>
+                    </>
+                  )}
+                  {p.lessons?.length && (
+                    <>
+                      <p class="label">Lessons</p>
+                      <ul>
+                        {p.lessons.map((l) => <li>{l}</li>)}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
           {p.repo && (
             <div class="pair small">
               <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
@@ -149,11 +196,15 @@ const contacts = [
   .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .35s; }
   .expanded .panel { grid-template-rows: 1fr; visibility: visible; }
   .inner { overflow: hidden; min-height: 0; }
+  .details { margin-top: 0.75rem; }
+  .details .label { font-size: 0.875rem; color: var(--text-soft); margin-bottom: 0.25rem; }
+  .details ul { margin: 0; padding-left: 1.25rem; }
+  .details li { margin-bottom: 0.25rem; }
+  .details a { text-decoration: underline; text-underline-offset: 4px; }
   @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 
   .more { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; }
   .more-button { display: inline-block; padding: 0; border: 0; background: none; font: inherit; color: var(--text-soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-  .under .more-button { visibility: hidden; }
 
   .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
   .big .on-face { justify-self: start; }
