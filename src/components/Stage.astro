@@ -1,4 +1,4 @@
----
+﻿---
 import Home from './Home.astro';
 ---
 <div class="wrap">
@@ -44,13 +44,14 @@ import Home from './Home.astro';
         const slug = row.dataset.project;
         if (!slug) return;
         const expanded = !row.classList.contains('expanded');
-        const button = row.querySelector<HTMLButtonElement>('button');
-        if (button) button.setAttribute('aria-expanded', String(expanded));
         stage.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
-          if (el.dataset.project !== slug) return;
-          el.classList.toggle('expanded', expanded);
+          const match = el.dataset.project === slug;
+          const on = match ? expanded : false;
+          el.classList.toggle('expanded', on);
           const label = el.querySelector<HTMLElement>('.more-button');
-          if (label) label.textContent = expanded ? 'Close −' : 'Details +';
+          if (label) label.textContent = on ? 'Details −' : 'Details +';
+          const button = el.querySelector<HTMLButtonElement>('button');
+          if (button) button.setAttribute('aria-expanded', String(on));
         });
       });
     });

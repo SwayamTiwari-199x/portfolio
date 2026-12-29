@@ -1,4 +1,4 @@
----
+﻿---
 import { site, projects, type Project } from '../data/site';
 
 interface Props { layer: 'face' | 'under' }
@@ -80,50 +80,70 @@ const contacts = [
           </div>
           <div class="panel">
             <div class="inner">
-              <div class="pair details">
-                <div class:list={onFace}>
-                  {p.problem && (
-                    <>
-                      <p class="label">Problem</p>
-                      <p>{p.problem}</p>
-                    </>
-                  )}
-                  {p.stack?.length && (
-                    <>
-                      <p class="label">Stack</p>
-                      <p>{p.stack.join(', ')}</p>
-                    </>
-                  )}
-                  {p.links?.length && (
-                    <>
+              {(p.problem || p.challenges?.length) && (
+                <div class="pair">
+                  <div class:list={onFace}>
+                    {p.problem && (
+                      <div class="field">
+                        <p class="label">Problem</p>
+                        <p class="value">{p.problem}</p>
+                      </div>
+                    )}
+                  </div>
+                  <div class:list={onUnder}>
+                    {p.challenges?.length && (
+                      <div class="field">
+                        <p class="label">Challenges</p>
+                        <ul class="value">
+                          {p.challenges.map((c) => <li>{c}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              {(p.stack?.length || p.lessons?.length) && (
+                <div class="pair">
+                  <div class:list={onFace}>
+                    {p.stack?.length && (
+                      <div class="field">
+                        <p class="label">Stack</p>
+                        <p class="value">{p.stack.join(', ')}</p>
+                      </div>
+                    )}
+                  </div>
+                  <div class:list={onUnder}>
+                    {p.lessons?.length && (
+                      <div class="field">
+                        <p class="label">Lessons</p>
+                        <ul class="value">
+                          {p.lessons.map((l) => <li>{l}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              {p.links?.length && (
+                <div class="pair">
+                  <div class:list={onFace}>
+                    <div class="field">
                       <p class="label">Links</p>
-                      <ul>
-                        {p.links.map((l) => (
-                          <li><a href={l.url}>{l.label}</a></li>
-                        ))}
+                      <ul class="value">
+                        {p.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
                       </ul>
-                    </>
-                  )}
+                    </div>
+                  </div>
+                  <div class:list={onUnder}>
+                    <div class="field">
+                      <p class="label">Links</p>
+                      <ul class="value">
+                        {p.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+                      </ul>
+                    </div>
+                  </div>
                 </div>
-                <div class:list={onUnder}>
-                  {p.challenges?.length && (
-                    <>
-                      <p class="label">Challenges</p>
-                      <ul>
-                        {p.challenges.map((c) => <li>{c}</li>)}
-                      </ul>
-                    </>
-                  )}
-                  {p.lessons?.length && (
-                    <>
-                      <p class="label">Lessons</p>
-                      <ul>
-                        {p.lessons.map((l) => <li>{l}</li>)}
-                      </ul>
-                    </>
-                  )}
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </li>
@@ -198,22 +218,27 @@ const contacts = [
   .body .on-face { color: var(--text-soft); }
   .body .on-under { font-size: 0.9375rem; }
 
-  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; }
-  .small { font-size: 0.875rem; line-height: 1.5rem; }
+  .actions { display: flex; justify-content: space-between; align-items: center; height: 2rem; margin-top: .5rem; }
+  .actions > * { line-height: 2rem; margin: 0; padding-top: 0; padding-bottom: 0; }
+  .small { font-size: 0.875rem; line-height: 2rem; }
   .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
-  .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
+  .small .on-under { font-size: 0.8125rem; color: var(--text-soft); line-height: 2rem; margin: 0; padding-top: 0; padding-bottom: 0; }
 
-  .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .35s; }
+  .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .35s; margin: 0; padding: 0; }
   .expanded .panel { grid-template-rows: 1fr; visibility: visible; }
-  .inner { overflow: hidden; min-height: 0; }
-  .details { margin-top: 0.75rem; }
-  .details .label { font-size: 0.875rem; color: var(--text-soft); margin-bottom: 0.25rem; }
-  .details ul { margin: 0; padding-left: 1.25rem; }
-  .details li { margin-bottom: 0.25rem; }
-  .details a { text-decoration: underline; text-underline-offset: 4px; }
+  .inner { overflow: hidden; min-height: 0; margin: 0; padding: 0; }
+  .inner .pair:first-child { padding-top: 1.25rem; }
+  .inner .pair + .pair { padding-top: .75rem; }
+  .field { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; font-size: .9375rem; line-height: 1.6rem; }
+  .field .label { color: var(--text-soft); margin: 0; }
+  .field .value { margin: 0; }
+  .field ul { list-style: none; margin: 0; padding: 0; }
+  .field li { margin: 0; padding: 0; }
+  .field a { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 40rem) { .field { grid-template-columns: 1fr; gap: 0.25rem; } }
   @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 
-  .more-button { padding: .5rem 0 .5rem 1rem; border: 0; background: none; font: 400 0.875rem var(--sans); color: var(--text-soft); text-decoration: none; cursor: pointer; }
+  .more-button { padding: 0 0 0 1rem; border: 0; background: none; font: 400 0.875rem var(--sans); color: var(--text-soft); text-decoration: none; cursor: pointer; line-height: 2rem; margin: 0; }
   .more-button:hover { color: var(--text); }
   .under .more-button { font-family: var(--mono); color: var(--note); }
   .copy { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; justify-content: center; align-items: center; width: 6rem; height: 2.25rem; padding: 0; line-height: 1; font: 400 0.875rem var(--sans); color: var(--text-soft); background: none; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
