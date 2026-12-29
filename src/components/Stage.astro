@@ -50,8 +50,20 @@ import Home from './Home.astro';
           if (el.dataset.project !== slug) return;
           el.classList.toggle('expanded', expanded);
           const label = el.querySelector<HTMLElement>('.more-button');
-          if (label) label.textContent = expanded ? 'Less' : 'More';
+          if (label) label.textContent = expanded ? 'Close −' : 'Details +';
         });
+      });
+    });
+    stage.querySelectorAll<HTMLElement>('.copy').forEach((button) => {
+      button.addEventListener('click', () => {
+        const email = button.dataset.email;
+        if (!email) return;
+        navigator.clipboard.writeText(email);
+        const previous = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => {
+          button.textContent = previous;
+        }, 2000);
       });
     });
   }

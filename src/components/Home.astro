@@ -46,7 +46,7 @@ const contacts = [
     <h2>Projects</h2>
     <ul>
       {projects.map((p) => (
-        <li class="row" data-project={p.slug}>
+        <li class:list={['row', { expandable: expandable(p) }]} data-project={p.slug}>
           <div class="pair title">
             <div class:list={[...onFace, 'line']}>
               <h3>{p.title}</h3>
@@ -60,6 +60,23 @@ const contacts = [
           <div class="pair body">
             <p class:list={onFace}>{p.summary}</p>
             <p class:list={onUnder}>{p.note}</p>
+          </div>
+          <div class="actions">
+            {p.repo ? (
+              <div class="pair small">
+                <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
+                <p class:list={onUnder}>{repoPath(p.repo)}</p>
+              </div>
+            ) : (
+              <span></span>
+            )}
+            {expandable(p) && (
+              face ? (
+                <button type="button" class="more-button" aria-expanded="false">Details +</button>
+              ) : (
+                <span class="more-button" aria-hidden="true">Details +</span>
+              )
+            )}
           </div>
           <div class="panel">
             <div class="inner">
@@ -109,21 +126,6 @@ const contacts = [
               </div>
             </div>
           </div>
-          {p.repo && (
-            <div class="pair small">
-              <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
-              <p class:list={onUnder}>{repoPath(p.repo)}</p>
-            </div>
-          )}
-          {expandable(p) && (
-            <div class="more">
-              {face ? (
-                <button type="button" class="more-button" aria-expanded="false">More</button>
-              ) : (
-                <span class="more-button" aria-hidden="true">More</span>
-              )}
-            </div>
-          )}
         </li>
       ))}
     </ul>
@@ -148,6 +150,12 @@ const contacts = [
             <a href={c.href} class:list={[...onFace, 'cover']}>{c.label}</a>
             <p class:list={onUnder}>{c.detail}</p>
           </div>
+          {face && c.label === 'Email' && (
+            <button type="button" class="copy" data-email={site.links.email}>Copy</button>
+          )}
+          {!face && c.label === 'Email' && (
+            <span class="copy" data-email={site.links.email}>Copy</span>
+          )}
         </li>
       ))}
     </ul>
@@ -174,6 +182,7 @@ const contacts = [
   h2 { font-size: 0.9375rem; line-height: 1.5rem; font-weight: 400; color: var(--text-soft); padding-bottom: 1rem; }
   .under h2 { font-family: var(--mono); color: var(--note); }
   .row { position: relative; border-top: 1px solid var(--rule); padding-block: 1.75rem; }
+  .expandable { cursor: pointer; }
   h3 { margin: 0; font-weight: 400; }
   a { text-decoration: none; }
   .cover::after { content: ''; position: absolute; inset: 0; }
@@ -189,7 +198,8 @@ const contacts = [
   .body .on-face { color: var(--text-soft); }
   .body .on-under { font-size: 0.9375rem; }
 
-  .small { font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
+  .actions { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; }
+  .small { font-size: 0.875rem; line-height: 1.5rem; }
   .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
   .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
 
@@ -203,8 +213,12 @@ const contacts = [
   .details a { text-decoration: underline; text-underline-offset: 4px; }
   @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
 
-  .more { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; }
-  .more-button { display: inline-block; padding: 0; border: 0; background: none; font: inherit; color: var(--text-soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .more-button { padding: .5rem 0 .5rem 1rem; border: 0; background: none; font: 400 0.875rem var(--sans); color: var(--text-soft); text-decoration: none; cursor: pointer; }
+  .more-button:hover { color: var(--text); }
+  .under .more-button { font-family: var(--mono); color: var(--note); }
+  .copy { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; justify-content: center; align-items: center; width: 6rem; height: 2.25rem; padding: 0; line-height: 1; font: 400 0.875rem var(--sans); color: var(--text-soft); background: none; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+  .copy:hover { color: var(--text); }
+  .under .copy { color: var(--note); font-family: var(--mono); }
 
   .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
   .big .on-face { justify-self: start; }
