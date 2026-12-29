@@ -105,7 +105,7 @@ const contacts = [
   .off { visibility: hidden; }
   .on-under { font-family: var(--mono); font-weight: 500; color: var(--note); }
 
-  .hero { padding: clamp(7rem, 20svh, 12rem) 0 clamp(4rem, 12svh, 7rem); }
+  .hero { min-height: 56svh; display: grid; align-content: center; }
   .headline { font-size: clamp(2rem, 10vw, 5.5rem); line-height: 1.2; font-weight: 400; }
   .headline .swap { white-space: nowrap; }
   .headline .on-under { font-weight: 600; }
@@ -121,10 +121,10 @@ const contacts = [
   .title { --size: clamp(1.5rem, 3.5vw, 2.25rem); font-size: var(--size); line-height: calc(var(--size) * 1.35); }
   .title .on-under { font-size: 0.8em; line-height: calc(var(--size) * 1.35); }
   .line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-  .state { flex: none; font-size: 0.875rem; line-height: 1.5rem; color: var(--text-soft); }
+  .state { font-size: 0.875rem; color: var(--text-soft); }
   .state::first-letter { text-transform: uppercase; }
-  .on-under .state { font-size: 0.8125rem; color: var(--flag); }
-  @media (max-width: 40rem) { .line { flex-direction: column; align-items: flex-start; gap: 0; } }
+  .on-under .state { color: var(--flag); }
+  @media (max-width: 40rem) { .line { flex-direction: column; gap: 0; } }
 
   .body { font-size: 1.0625rem; line-height: 1.75rem; }
   .body .on-face { color: var(--text-soft); }
