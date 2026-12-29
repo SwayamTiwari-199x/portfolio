@@ -16,6 +16,9 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
   let open = false;
   let targetScale = 1;
   let scale = 1;
+  let hoverScale = 1;
+  let holdUntil = 0;
+  let overLink = false;
 
   const setOpen = (o: boolean) => {
     open = o;
@@ -29,11 +32,15 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
       targetX = w * (0.5 + 0.32 * Math.sin(t * 0.5));
       targetY = h * (0.45 + 0.28 * Math.sin(t * 0.33 + 4));
       targetScale = 1;
+    } else if (overLink || now < holdUntil) {
+      targetScale = 0.35;
+    } else {
+      targetScale = hoverScale;
     }
     const ease = still.matches ? 1 : 0.14;
     x += (targetX - x) * ease;
     y += (targetY - y) * ease;
-    scale += (targetScale - scale) * 0.18;
+    scale += (targetScale - scale) * 0.07;
     const step = Math.min(now - last, 50) / 900;
     last = now;
     progress = open ? Math.min(progress + step, 1) : Math.max(progress - step, 0);
@@ -57,7 +64,15 @@ export function mountLens(stage: HTMLElement): (open: boolean) => void {
 
   const move = (event: PointerEvent) => {
     const target = event.target instanceof Element ? event.target : null;
-    targetScale = target?.closest('a,button') ? 0.35 : target?.closest('h3') ? 1.3 : 1;
+    const onLink = Boolean(target?.closest('a,button'));
+    if (onLink) {
+      overLink = true;
+      hoverScale = 0.35;
+    } else {
+      if (overLink) holdUntil = performance.now() + 200;
+      overLink = false;
+      hoverScale = 1;
+    }
     follow(event);
   };
 

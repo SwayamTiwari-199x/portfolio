@@ -85,7 +85,7 @@ const contacts = [
       {contacts.map((c) => (
         <li class="row">
           <div class="pair big">
-            <a href={c.href} class:list={[...onFace, 'cover']}>{c.label}</a>
+            <a href={c.href} class:list={onFace}>{c.label}</a>
             <p class:list={onUnder}>{c.detail}</p>
           </div>
           {face && c.label === 'Email' && (
@@ -122,7 +122,6 @@ const contacts = [
   .row { position: relative; border-top: 1px solid var(--rule); padding-block: 1.75rem; }
   h3 { margin: 0; font-weight: 400; }
   a { text-decoration: none; }
-  .cover::after { content: ''; position: absolute; inset: 0; }
 
   .title { --size: clamp(1.5rem, 3.5vw, 2.25rem); font-size: var(--size); line-height: calc(var(--size) * 1.35); }
   .title .on-under { font-size: 0.8em; line-height: calc(var(--size) * 1.35); }
@@ -135,15 +134,15 @@ const contacts = [
   .body .on-face { color: var(--text-soft); }
   .body .on-under { font-size: 0.9375rem; }
 
-  .small { font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
-  .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
+  .small { width: max-content; max-width: 100%; font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
+  .small .on-face { justify-self: stretch; text-decoration: underline; text-underline-offset: 4px; }
   .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
 
   .copy { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; justify-content: center; align-items: center; width: 6rem; height: 2.25rem; padding: 0; line-height: 1; font: 400 0.875rem var(--sans); color: var(--text-soft); background: none; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
   .copy:hover { color: var(--text); }
   .under .copy { color: var(--note); font-family: var(--mono); }
 
-  .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
-  .big .on-face { justify-self: start; }
+  .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); width: max-content; max-width: 100%; font-size: var(--size); line-height: calc(var(--size) * 1.5); }
+  .big .on-face { justify-self: stretch; }
   .big .on-under { font-size: 0.75em; line-height: calc(var(--size) * 1.5); }
 </style>
