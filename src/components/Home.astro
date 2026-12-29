@@ -1,9 +1,12 @@
 ---
-import { site, projects } from '../data/site';
+import { site, projects, type Project } from '../data/site';
 
 interface Props { layer: 'face' | 'under' }
 const { layer } = Astro.props;
 const face = layer === 'face';
+
+const expandable = (p: Project) =>
+  Boolean(p.problem || p.stack?.length || p.challenges?.length || p.lessons?.length || p.links?.length);
 
 // Seamless rule: every line has a twin in the other layer, stacked in one grid cell
 // ("pair") and aligned on the text baseline. Both layers render both, and hide one.
@@ -43,7 +46,7 @@ const contacts = [
     <h2>Projects</h2>
     <ul>
       {projects.map((p) => (
-        <li class="row">
+        <li class="row" data-project={p.slug}>
           <div class="pair title">
             <div class:list={[...onFace, 'line']}>
               <h3>{p.title}</h3>
@@ -58,10 +61,20 @@ const contacts = [
             <p class:list={onFace}>{p.summary}</p>
             <p class:list={onUnder}>{p.note}</p>
           </div>
+          <div class="panel"><div class="inner"></div></div>
           {p.repo && (
             <div class="pair small">
-              <a href={p.repo} class:list={[...onFace, 'cover']} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
+              <a href={p.repo} class:list={onFace} aria-label={`${p.title}: code on GitHub`}>Code on GitHub</a>
               <p class:list={onUnder}>{repoPath(p.repo)}</p>
+            </div>
+          )}
+          {expandable(p) && (
+            <div class="more">
+              {face ? (
+                <button type="button" class="more-button" aria-expanded="false">More</button>
+              ) : (
+                <span class="more-button" aria-hidden="true">More</span>
+              )}
             </div>
           )}
         </li>
@@ -132,6 +145,15 @@ const contacts = [
   .small { font-size: 0.875rem; line-height: 1.5rem; margin-top: 0.5rem; }
   .small .on-face { justify-self: start; text-decoration: underline; text-underline-offset: 4px; }
   .small .on-under { font-size: 0.8125rem; color: var(--text-soft); }
+
+  .panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: .35s; }
+  .expanded .panel { grid-template-rows: 1fr; visibility: visible; }
+  .inner { overflow: hidden; min-height: 0; }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+
+  .more { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.5rem; }
+  .more-button { display: inline-block; padding: 0; border: 0; background: none; font: inherit; color: var(--text-soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .under .more-button { visibility: hidden; }
 
   .big { --size: clamp(1.25rem, 2.5vw, 1.75rem); font-size: var(--size); line-height: calc(var(--size) * 1.5); }
   .big .on-face { justify-self: start; }

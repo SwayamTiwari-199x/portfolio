@@ -1,4 +1,9 @@
 export type Project = {
+  problem?: string;
+  stack?: string[];
+  challenges?: string[];
+  lessons?: string[];
+  links?: { label: string; url: string }[]; // demo, paper
   slug: string;
   title: string;
   summary: string; // shown on the clean layer
@@ -31,6 +36,10 @@ export const projects: Project[] = [
     note: 'AI Resume builder with a nostalgic Windows touch',
     repo: 'https://github.com/SwayamTiwari-199x/SheetsWorks',
     details: [],
+    problem: 'TODO: the problem it solves',
+    stack: ['TODO: tool one', 'TODO: tool two'],
+    challenges: ['TODO: a hard part'],
+    lessons: ['TODO: what I learned'],
   },
   {
     slug: 'simclr',
@@ -39,6 +48,10 @@ export const projects: Project[] = [
     status: 'in progress',
     note: 'one bug at a time',
     details: [],
+    problem: 'TODO: the problem it solves',
+    stack: ['TODO: tool one', 'TODO: tool two'],
+    challenges: ['TODO: a hard part'],
+    lessons: ['TODO: what I learned'],
   },
   {
     slug: 'gitgut',
@@ -47,5 +60,9 @@ export const projects: Project[] = [
     status: 'private, work in progress',
     note: 'the hope: it commits and pushes by itself',
     details: [],
+    problem: 'TODO: the problem it solves',
+    stack: ['TODO: tool one', 'TODO: tool two'],
+    challenges: ['TODO: a hard part'],
+    lessons: ['TODO: what I learned'],
   },
 ];

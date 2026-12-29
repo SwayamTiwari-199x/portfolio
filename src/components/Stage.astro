@@ -37,6 +37,23 @@ import Home from './Home.astro';
       if (event.key.toLowerCase() === 'n') toggle.click();
       else if (event.key === 'Escape' && wrap.classList.contains('open')) toggle.click();
     });
+    stage.querySelectorAll<HTMLElement>('[data-project]').forEach((row) => {
+      if (!row.closest('.face')) return;
+      row.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('a, .panel')) return;
+        const slug = row.dataset.project;
+        if (!slug) return;
+        const expanded = !row.classList.contains('expanded');
+        stage.querySelectorAll<HTMLElement>('[data-project]').forEach((el) => {
+          if (el.dataset.project === slug) el.classList.toggle('expanded', expanded);
+        });
+        const button = row.querySelector<HTMLButtonElement>('button');
+        if (button) {
+          button.setAttribute('aria-expanded', String(expanded));
+          button.textContent = expanded ? 'Less' : 'More';
+        }
+      });
+    });
   }
 </script>
 
