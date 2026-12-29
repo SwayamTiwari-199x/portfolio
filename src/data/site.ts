@@ -35,9 +35,9 @@ export const projects: Project[] = [
   {
     slug: 'simclr',
     title: 'SimCLR from scratch',
-    summary: 'Implementing a contrastive learning paper',
-    status: 'in progress',
-    note: 'one bug at a time',
+    summary: 'Studying a contrastive learning paper before building it',
+    status: 'reading the paper',
+    note: 'no code yet. studying it first',
     details: [],
   },
   {
